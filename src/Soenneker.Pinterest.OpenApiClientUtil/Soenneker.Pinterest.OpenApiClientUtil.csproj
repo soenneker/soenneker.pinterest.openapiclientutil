@@ -46,7 +46,7 @@
 
     <ItemGroup>
         <PackageReference Include="Soenneker.Kiota.GenericAuthenticationProvider" Version="11.0.64" />
-        <PackageReference Include="Soenneker.Pinterest.HttpClients" Version="11.0.29" />
+        <PackageReference Include="Soenneker.Pinterest.HttpClients" Version="11.0.30" />
         <PackageReference Include="Soenneker.Pinterest.OpenApiClient" Version="11.0.18" />
     </ItemGroup>
 </Project>
