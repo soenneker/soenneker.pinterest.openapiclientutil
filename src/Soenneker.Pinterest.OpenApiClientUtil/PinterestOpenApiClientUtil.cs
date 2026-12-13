@@ -20,19 +20,20 @@ public sealed class PinterestOpenApiClientUtil : IPinterestOpenApiClientUtil
 
     public PinterestOpenApiClientUtil(IPinterestOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<PinterestOpenApiClient>(async token =>
+        _client = new AsyncSingleton<PinterestOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((IPinterestOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Pinterest:AccessToken");
-            string authHeaderName = configuration["Pinterest:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Pinterest:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Pinterest:AccessToken");
+            string authHeaderName = config["Pinterest:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Pinterest:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
                 httpClient: httpClient)
             {
-                BaseUrl = configuration["Pinterest:ClientBaseUrl"] ?? "https://api.pinterest.com/v5"
+                BaseUrl = config["Pinterest:ClientBaseUrl"] ?? "https://api.pinterest.com/v5"
             };
 
             return new PinterestOpenApiClient(requestAdapter);
