@@ -27,8 +27,8 @@ public sealed class PinterestOpenApiClientUtil : IPinterestOpenApiClientUtil
 
             var apiKey = config.GetStringStrict("Pinterest:AccessToken");
             string authHeaderName = config["Pinterest:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = config["Pinterest:AuthHeaderValueTemplate"] ?? "Bearer {token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            string? template = config["Pinterest:AuthHeaderValueTemplate"];
+            string authHeaderValue = template is null ? "Bearer " + apiKey : template.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
                 httpClient: httpClient)
